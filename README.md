@@ -108,8 +108,8 @@ AXI4-lite IP, an AXI4 top level is also generated, being instanciated in the AXI
   masters
 
 Further details can be found in:
-- The architecture [chapter](doc/architecture.md)
-- The IOs/parameters [chapter](doc/io_parameter.md)
+- The architecture [chapter](doc/arch/architecture.md)
+- The IOs/parameters [chapter](doc/arch/io_parameter.md)
 
 
 ## Verification environment
