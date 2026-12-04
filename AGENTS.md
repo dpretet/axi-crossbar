@@ -46,6 +46,12 @@ handshakes unless the task explicitly changes them.
 
 ## Working in this repository
 
+- **Environment boundary:** Do not install or upgrade system tools, language
+  runtimes, or global Python packages. It is allowed to create or repair a
+  repository-local virtual environment and install that environment's pinned
+  dependencies. If a system dependency or compatible interpreter is missing,
+  stop and ask the user rather than invoking a package manager. When running
+  Cocotb, use only `test/cocotb/venv` for Python dependencies and tools.
 - **Authorization gate:** Treat a checklist of remaining work, a feature
   description, or a design discussion as a request to understand, analyze, or
   plan—not as authorization to edit files. Modify RTL, tests, documentation, or
@@ -69,12 +75,21 @@ Use the narrowest relevant checks, based on the change and the CI definitions in
 - RTL lint: `./flow.sh lint` (requires Verilator; writes `lint.log`).
 - Simulations: `./flow.sh sim axi4` or `./flow.sh sim axi4lite` (requires
   Icarus Verilog and SVUT; updates simulation outputs).
+- Cocotb simulation: `./flow.sh sim cocotb` for Cocotb only, or `./flow.sh sim`
+  for the full suite. Cocotb tests must always use the local
+  `test/cocotb/venv`; use `test/cocotb/sim.sh` or the flow command rather than
+  host `python`, `pip`, `cocotb-config`, or a bare `make`. The supported
+  environment is Python 3.13 with the versions pinned in
+  `test/cocotb/requirements.txt`.
 - Synthesis: `./flow.sh syn axi4` or `./flow.sh syn axi4lite` (requires Yosys
   and updates synthesis outputs); use when the change affects synthesis or
   when explicitly requested.
 
 Do not claim a check passed unless it was run successfully. If a dependency is
 missing or a flow cannot run, report that and the exact command attempted.
+When running Cocotb manually, invoke Python tools through
+`test/cocotb/venv/bin/`; never install Cocotb dependencies into the system
+Python environment.
 
 ## Agent workflow
 

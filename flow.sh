@@ -101,7 +101,9 @@ help() {
     echo ""
     echo "      ./flow.sh sim axi4lite"
     echo ""
-    echo "      Launch all available testsuites"
+    echo "      ./flow.sh sim cocotb"
+    echo ""
+    echo "      Run all suites by default, select an SVUT suite, or run Cocotb only"
     echo ""
     echo "      ./flow.sh lint"
     echo ""
@@ -220,6 +222,18 @@ main() {
     fi
 
     if [[ $1 == "sim" ]]; then
+        if [[ ${2:-} == "cocotb" ]]; then
+            install_icarus
+            "$DIR/test/cocotb/sim.sh"
+            exit $?
+        fi
+
+        if [[ -n ${2:-} && ${2} != "axi4" && ${2} != "axi4lite" ]]; then
+            printerror "Unknown simulation suite: ${2}"
+            help
+            exit 1
+        fi
+
         # Install SVUT and Icarus Verilog if needed
         install_svut
         install_icarus
@@ -233,6 +247,16 @@ main() {
             ./run.sh --no-debug-log --no-wave -m 10000 -t 0
         fi
         ret=$?
+
+        # The unqualified simulation command runs the complete test suite,
+        # including Cocotb. Explicit axi4/axi4lite selectors retain their
+        # existing SVUT-only behavior.
+        if [[ -z ${2:-} && $ret -eq 0 ]]; then
+            cd "$DIR"
+            "$DIR/test/cocotb/sim.sh"
+            ret=$?
+        fi
+
         echo "Execution status: $ret"
         exit $ret
     fi

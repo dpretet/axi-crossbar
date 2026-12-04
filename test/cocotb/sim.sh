@@ -7,7 +7,7 @@
 # -u: treat unset variable as an error
 # -f: disable filename expansion upon seeing *, ?, ...
 # -o pipefail: causes a pipeline to fail if any command fails
-set -e -o pipefail
+set -euo pipefail
 
 # Get current script path (applicable even if is a symlink)
 SOURCE="${BASH_SOURCE[0]}"
@@ -20,39 +20,36 @@ DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
 
 # Python virtual environment directory
 VENV_DIR="$DIR/venv"
+VENV_PYTHON="$VENV_DIR/bin/python"
+PYTHON="${PYTHON:-python3.13}"
 
 venv() {
-
-    if ! command -v "python3.13"; then
-        echo "ERROR: Python 3.13 is not available"
+    if ! command -v "$PYTHON" >/dev/null 2>&1; then
+        echo "ERROR: Python interpreter '$PYTHON' is not available"
+        echo "Python 3.13 is required for the pinned Cocotb test environment."
         exit 1
     fi
 
-    # Create virtualenv
-    if [ ! -d "$VENV_DIR" ]; then
-        echo "🐍 Creating virtual environment in $VENV_DIR..."
-        python3.13 -m venv "$VENV_DIR"
+    local expected_version actual_version
+    expected_version="$("$PYTHON" -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')"
+    actual_version=""
+    if [ -x "$VENV_PYTHON" ]; then
+        actual_version="$("$VENV_PYTHON" -c 'import sys; print(".".join(map(str, sys.version_info[:2])))' 2>/dev/null || true)"
     fi
 
-    # Activate venv
-    echo "✅ Activating virtual environment..."
-    if [ -f "$VENV_DIR/bin/activate" ]; then
-        source "$VENV_DIR/bin/activate"
-    else
-        echo "❌ Could not find virtualenv activation script"
-        exit 1
+    # Recreate an absent, broken, or differently-versioned environment.
+    if [ "$actual_version" != "$expected_version" ]; then
+        echo "🐍 Creating Python $expected_version virtual environment in $VENV_DIR..."
+        "$PYTHON" -m venv --clear "$VENV_DIR"
     fi
 
     # Install Python dependencies
     if [ -f "$DIR/requirements.txt" ]; then
         echo "📦 Installing Python dependencies..."
-        if pip install -r "$DIR/requirements.txt" > sim.log 2>&1; then
-            echo "✅ Dependencies installed"
-        else
-            echo "❌ Failed to install some dependencies"
-            exit 1
-        fi
+        "$VENV_PYTHON" -m pip install --disable-pip-version-check -r "$DIR/requirements.txt"
     fi
+
+    "$VENV_PYTHON" -c 'import cocotb, cocotbext.axi; print(f"Using cocotb {cocotb.__version__}, cocotbext-axi {cocotbext.axi.__version__}")'
 }
 
 help() {
@@ -64,14 +61,19 @@ run() {
 
     echo "INFO: Start CocoTB Testbench"
     venv
-    rm -fr ./sim_build
-    make
+    cd "$DIR"
+    PATH="$VENV_DIR/bin:$PATH" make \
+        PYTHON="$VENV_PYTHON" \
+        PYTHON_BIN="$VENV_PYTHON" \
+        SIM_BUILD=sim_build/cocotb \
+        COCOTB_RESULTS_FILE=sim_build/cocotb/results.xml \
+        WAVES=0
 }
 
 main() {
 
     # Print help
-    if [[ $1 == "-h" || $1 == "help" ]]; then
+    if [[ ${1:-} == "-h" || ${1:-} == "help" ]]; then
         help
         exit 0
     fi

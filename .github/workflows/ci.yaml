@@ -35,3 +35,12 @@ jobs:
       - uses: actions/checkout@v2
       - run: git submodule update --init --recursive
       - run: ./flow.sh sim axi4lite
+  Simulation-Cocotb:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: git submodule update --init --recursive
+      - run: ./flow.sh sim cocotb

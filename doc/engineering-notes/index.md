@@ -11,4 +11,6 @@ for how to consult, write, and update notes.
 
 ## Topic notes
 
-No topic notes have been added yet.
+- [Cocotb testbench scope](cocotb-testbench.md) — accepted initial scope and
+  `cocotbext-axi` usage decision for issue #27; records the passing basic
+  integration, Python-version constraint, and remaining limitations.
