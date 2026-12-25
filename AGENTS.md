@@ -63,6 +63,9 @@ handshakes unless the task explicitly changes them.
 - Make the smallest change that satisfies the request. Avoid unrelated edits and
   refactors. Do not remove existing code to fix a feature or defect unless
   removal is necessary and you explain why it is the right solution.
+- Apply this rule to scripts and source files: change only what is required for
+  the requested behavior. Do not make opportunistic or adjacent changes; ask
+  before expanding scope.
 - Follow the style of neighboring SystemVerilog and testbench code. Keep code
   lines at 100 characters or fewer.
 - Work through decisions with the user incrementally. Keep explanations concise,
@@ -83,7 +86,7 @@ handshakes unless the task explicitly changes them.
 Use the narrowest relevant checks, based on the change and the CI definitions in
 `.github/workflows/ci.yaml`:
 
-- RTL lint: `./flow.sh lint` (requires Verilator; writes `lint.log`).
+- RTL lint: `./flow.sh lint` (requires Verilator; writes reports under `lint/`).
 - Simulations: `./flow.sh sim axi4` or `./flow.sh sim axi4lite` (requires
   Icarus Verilog and SVUT; updates simulation outputs).
 - Cocotb simulation: `./flow.sh sim cocotb` for Cocotb only, or `./flow.sh sim`
