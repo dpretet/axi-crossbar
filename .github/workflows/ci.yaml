@@ -1,6 +1,10 @@
 name: AXI-CROSSBAR
 on:
   push:
+    branches:
+      - develop
+      - master
+      - main
     paths:
       - 'rtl/**'
       - 'test/**'

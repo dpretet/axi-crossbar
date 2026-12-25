@@ -33,7 +33,7 @@ module axicb_round_robin
     ////////////////////////////////////////
 
     function [REQ_NB-1:0] grant_lvl4(
-        input [REQ_NB-1:0] lvl,
+        input [3:0] lvl,
         input [REQ_NB-1:0] grant_p3,
         input [REQ_NB-1:0] grant_p2,
         input [REQ_NB-1:0] grant_p1,
@@ -48,7 +48,7 @@ module axicb_round_robin
 
 
     function [REQ_NB-1:0] grant_lvl3(
-        input [REQ_NB-1:0] lvl,
+        input [2:0] lvl,
         input [REQ_NB-1:0] grant_p2,
         input [REQ_NB-1:0] grant_p1,
         input [REQ_NB-1:0] grant_p0
@@ -61,7 +61,7 @@ module axicb_round_robin
 
 
     function [REQ_NB-1:0] grant_lvl2(
-        input [REQ_NB-1:0] lvl,
+        input [1:0] lvl,
         input [REQ_NB-1:0] grant_p1,
         input [REQ_NB-1:0] grant_p0
     );

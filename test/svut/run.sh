@@ -45,6 +45,21 @@ main() {
     # Get configuration from command line
     get_args "$@"
 
+    # Check round-robin priority-level widths once before the configurations
+    ROUND_ROBIN_REPORT="axicb_round_robin_testbench.log"
+    svutRun -t ./src/axicb_round_robin_testbench.sv \
+            -f ./src/round_robin_files.f \
+            -fst \
+            > "$ROUND_ROBIN_REPORT" 2>&1
+    ret=$?
+    if grep -q "ERROR:" "$ROUND_ROBIN_REPORT"; then
+        ret=1
+    fi
+    if [[ $ret != 0 ]]; then
+        fails="$fails axicb_round_robin"
+    fi
+    test_ret=$((test_ret+$ret))
+
     # Run all configurations one by one
     for config in $TC; do
         runner $config
