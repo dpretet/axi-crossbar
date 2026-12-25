@@ -222,13 +222,9 @@ main() {
     fi
 
     if [[ $1 == "sim" ]]; then
-        if [[ ${2:-} == "cocotb" ]]; then
-            install_icarus
-            "$DIR/test/cocotb/sim.sh"
-            exit $?
-        fi
 
-        if [[ -n ${2:-} && ${2} != "axi4" && ${2} != "axi4lite" ]]; then
+        # Check arguments
+        if [[ -n ${2:-} && ${2} != "axi4" && ${2} != "axi4lite" && ${2} != "cocotb" ]]; then
             printerror "Unknown simulation suite: ${2}"
             help
             exit 1
@@ -237,25 +233,26 @@ main() {
         # Install SVUT and Icarus Verilog if needed
         install_svut
         install_icarus
-        # Run all testsuites
-        cd "$DIR/test/svut"
-        if [[ $2 == "axi4" ]]; then
+
+        # Run testsuites
+
+        if [[ $2 == "cocotb" ]]; then
+            cd "$DIR/test/cocotb"
+            ./sim.sh
+        elif [[ $2 == "axi4" ]]; then
+            cd "$DIR/test/svut"
             ./run.sh --no-debug-log --no-wave -m 10000 -t 0 --tc "../tb_config/axi4_*.cfg"
         elif  [[ $2 == "axi4lite" ]]; then
+            cd "$DIR/test/svut"
             ./run.sh --no-debug-log --no-wave -m 10000 -t 0 --tc "../tb_config/axi4lite_*.cfg"
         else
+            cd "$DIR/test/svut"
             ./run.sh --no-debug-log --no-wave -m 10000 -t 0
+            [ $? -eq 1 ] && exit 1;
+            cd "$DIR/test/cocotb"
+            ./sim.sh
         fi
         ret=$?
-
-        # The unqualified simulation command runs the complete test suite,
-        # including Cocotb. Explicit axi4/axi4lite selectors retain their
-        # existing SVUT-only behavior.
-        if [[ -z ${2:-} && $ret -eq 0 ]]; then
-            cd "$DIR"
-            "$DIR/test/cocotb/sim.sh"
-            ret=$?
-        fi
 
         echo "Execution status: $ret"
         exit $ret

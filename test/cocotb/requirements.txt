@@ -1,5 +1,3 @@
 cocotb==2.0.1
-cocotb-bus==0.3.0
-cocotbext-axi==0.1.28
 pytest==9.0.3
 scapy==2.8.0

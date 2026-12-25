@@ -1553,15 +1553,16 @@ module axicb_crossbar_top_testbench();
     initial slv2_aclk = 0;
     initial slv3_aclk = 0;
 
-    always #`FAB_CLK aclk = !aclk;
-    always #`MST0_CLK mst0_aclk = !mst0_aclk;
-    always #`MST1_CLK mst1_aclk = !mst1_aclk;
-    always #`MST2_CLK mst2_aclk = !mst2_aclk;
-    always #`MST3_CLK mst3_aclk = !mst3_aclk;
-    always #`SLV0_CLK slv0_aclk = !slv0_aclk;
-    always #`SLV1_CLK slv1_aclk = !slv1_aclk;
-    always #`SLV2_CLK slv2_aclk = !slv2_aclk;
-    always #`SLV3_CLK slv3_aclk = !slv3_aclk;
+    // Config values are full clock periods in ns.
+    always #(`FAB_CLK/2.0) aclk = !aclk;
+    always #(`MST0_CLK/2.0) mst0_aclk = !mst0_aclk;
+    always #(`MST1_CLK/2.0) mst1_aclk = !mst1_aclk;
+    always #(`MST2_CLK/2.0) mst2_aclk = !mst2_aclk;
+    always #(`MST3_CLK/2.0) mst3_aclk = !mst3_aclk;
+    always #(`SLV0_CLK/2.0) slv0_aclk = !slv0_aclk;
+    always #(`SLV1_CLK/2.0) slv1_aclk = !slv1_aclk;
+    always #(`SLV2_CLK/2.0) slv2_aclk = !slv2_aclk;
+    always #(`SLV3_CLK/2.0) slv3_aclk = !slv3_aclk;
 
     `ifndef NOWAVE
     // To dump data for visualization:

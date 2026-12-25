@@ -2,9 +2,9 @@
 
 ## Status
 
-Working definition. This document captures the agreed starting scope and the
-questions to settle before implementing the testbench. It is not a complete
-verification plan or an AXI protocol specification.
+Working definition. This document captures the agreed scope and agent
+direction. The driver and responder APIs and supported AXI subset remain to
+be defined. This is not a complete verification plan or protocol specification.
 
 ## Motivation
 
@@ -29,16 +29,25 @@ The existing Cocotb files are a starting skeleton, not a completed functional
 testbench. In particular, `test_cdas.py` does not yet issue transactions or
 exercise CDA.
 
-## AXI library choice
+## Agent architecture direction
 
-Use `cocotbext-axi` for standard AXI bus/channel components and
-transaction-level drivers and responders. Do not develop a general-purpose AXI
-BFM from scratch. The project still owns its test orchestration, scoreboards,
-and any scenario-specific responders the library does not provide.
+- Develop project-owned AXI initiator and target responder agents using
+  Cocotb. Do not depend on `cocotbext-axi` or `cocotb-bus`.
+- The existing wrapper's initiator-side ports are `slv0` through `slv3`;
+  target-side ports are `mst0` through `mst3`.
+- Give each target its own memory. Initiators routed to a target share that
+  memory; separate targets have separate storage.
+- Start with memory-backed responders. Defer synthetic data responses because
+  SVUT already exercises that style of randomized traffic.
+- Transaction helpers issue operations and return results. Scenarios or
+  checkers compare results with expectations.
 
-The first directed routing smoke test now binds the library to this wrapper.
-Its known limitations and remaining validation are tracked in
-[`doc/engineering-notes/cocotb-testbench.md`](../engineering-notes/cocotb-testbench.md).
+The existing routing smoke test used `cocotbext-axi`; its passing run is
+historical integration evidence, not the selected architecture. The agent
+requirements and library review are in
+[`doc/simulation/driver_responder_agents.md`](../simulation/driver_responder_agents.md).
+The current smoke test and requirements still use that dependency. Replacing
+them is part of implementing the new agents.
 
 ## Running the tests
 
@@ -66,24 +75,22 @@ The testbench should make it straightforward to:
 - Run scenarios reproducibly and report failures with enough context to debug.
 - Add randomized traffic later where it complements directed tests.
 
-Candidate project-level components are request **drivers**, target
-**responders**, passive **monitors**, and shared checkers or scoreboards. Their
-APIs and division of responsibilities are not yet decided.
+The planned environment has one reusable initiator per `slv*` port and one
+memory-backed responder per `mst*` port. Passive monitors and scoreboards
+remain separate from active responder behavior.
 
 ## Candidate scenario progression
 
-1. **Routing:** the first test issues a single-beat read from `slv0` to
-   `0x1040`, which is mapped to `mst1` in the default configuration. Each
-   target has distinct data at that address; the test uses initiator ID `0x10`
-   and checks the returned data and response.
-2. **Basic behavior:** consider unmapped-address and route-restriction
-   (`DECERR`) cases, ID-based completion routing, and controlled backpressure.
-3. **Concurrency:** consider arbitration, multiple outstanding requests, and
+1. **Existing smoke test:** a single read from `slv0` to `0x1040`, mapped to
+   `mst1`, using initiator ID `0x10`. The target data is unique at that address.
+2. **First agent scenario:** for each initiator in turn, write data and read it
+   back from the target selected by the address map.
+3. **Basic behavior:** add unmapped and route-restricted (`DECERR`) cases,
+   response routing, and controlled backpressure.
+4. **Concurrency:** add multiple outstanding requests, arbitration, and
    same-ID ordering.
-4. **CDA:** develop a deterministic scenario based on the agreed behavior for
-   issue #17, once its stimulus and success criteria are specified.
-5. **Performance:** consider latency or bandwidth measurements separately,
-   with explicit measurement definitions and configuration.
+5. **CDA:** define deterministic stimulus and success criteria for issue #17.
+6. **Performance:** define latency or bandwidth measurements separately.
 
 This progression is a proposal for discussion, not a commitment that every
 scenario is in the first implementation.
@@ -105,21 +112,17 @@ scenario is in the first implementation.
 
 ## Open decisions
 
-- Define where `cocotbext-axi` components are sufficient and where
-  project-specific monitors, checkers, or responders are needed, particularly
-  for CDA.
-- Define additional routing cases, including write routing and which sideband
-  fields should be checked.
-- Define how the testbench represents endpoint configuration, address maps,
-  IDs, delays, and backpressure.
-- Decide which reusable checkers and scoreboards are needed for the initial
-  scenarios.
-- Decide how test selection, simulator configuration, and Cocotb execution
-  should integrate with the repository's existing flows and CI.
+- Define the driver and responder APIs and the initial AXI feature subset.
+- Define outstanding-request limits, ID allocation, burst support, and
+  sideband checks.
+- Define how Python reads the selected configuration and sets up each target's
+  memory, clocks, delays, and backpressure.
+- Define the responsibilities of agents, passive monitors, checkers, and
+  scoreboards.
 - Decide when to add AXI4-Lite, CDC, other generated topologies, and
   performance measurements.
-- Specify the exact CDA traffic pattern and pass/fail criteria before using the
-  testbench to validate issue #17.
+- Specify the CDA traffic pattern and pass/fail criteria before testing issue
+  #17.
 
 ## Repository references
 
@@ -129,5 +132,6 @@ scenario is in the first implementation.
 - Existing Cocotb build and run scripts: `test/cocotb/makefile`,
   `test/cocotb/sim.sh`
 - Existing randomized testbench: `test/svut/README.md`
+- Cocotb agent design: `doc/simulation/driver_responder_agents.md`
 - Crossbar architecture: `doc/arch/architecture.md`
 - CDA background: `doc/arch/issue17_cyclic_dependency_avoidance.md`

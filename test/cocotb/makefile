@@ -4,30 +4,15 @@
 # Defaults
 SIM ?= icarus
 WAVES ?= 0
-SIM_BUILD ?= sim_build/cocotb
+SIM_BUILD ?= cocotb_build
 COCOTB_RESULTS_FILE ?= $(SIM_BUILD)/results.xml
 
-# Cocotb and all Python tools must come from the test-local virtual environment.
-COCOTB_VENV := $(abspath venv)
-VENV_PYTHON := $(COCOTB_VENV)/bin/python
-VENV_COCOTB_CONFIG := $(COCOTB_VENV)/bin/cocotb-config
-
-ifeq ($(wildcard $(VENV_PYTHON)),)
-$(error Cocotb virtual environment is missing; run ./sim.sh to create it)
-endif
-
-ifeq ($(wildcard $(VENV_COCOTB_CONFIG)),)
-$(error cocotb-config is missing from the test virtual environment; run ./sim.sh)
-endif
-
-PYTHON := $(VENV_PYTHON)
-PYTHON_BIN := $(VENV_PYTHON)
-COCOTB_CONFIG := $(VENV_COCOTB_CONFIG)
+# Run through sim.sh so Python and cocotb-config come from the local venv.
 
 # Load a configuration file to instantiate the core
 CFG_FILE ?= ../tb_config/axi4_+cdc_+or_-priority_+pipe_-route.cfg
 COMPILE_ARGS += -DNOWAVE
-COMPILE_ARGS += $(shell "$(PYTHON)" cfg_to_defines.py "$(CFG_FILE)")
+COMPILE_ARGS += $(shell python cfg_to_defines.py "$(CFG_FILE)")
 
 TOPLEVEL_LANG ?= verilog
 
@@ -66,7 +51,7 @@ VERILOG_SOURCES+=$(PWD)/tb_axi4.sv
 COCOTB_TOPLEVEL = tb_axi4
 
 # COCOTB_TEST_MODULES is the basename of the Python test file(s)
-COCOTB_TEST_MODULES = test_routing
+COCOTB_TEST_MODULES = test_dummy
 
 # include cocotb's make rules to take care of the simulator setup
-include $(shell "$(COCOTB_CONFIG)" --makefiles)/Makefile.sim
+include $(shell cocotb-config --makefiles)/Makefile.sim

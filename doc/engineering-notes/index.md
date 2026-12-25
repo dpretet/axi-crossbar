@@ -6,11 +6,12 @@ It is not a task log or a substitute for the specifications.
 
 Current RTL, tests, architecture documentation, and normative protocol
 specifications remain authoritative. Check note evidence against those sources
-before relying on a note. See the [engineering-notes skill](../../.opencode/skills/engineering-notes/SKILL.md)
+before relying on a note. See the
+[engineering-notes skill](../../.opencode/skills/engineering-notes/SKILL.md)
 for how to consult, write, and update notes.
 
 ## Topic notes
 
-- [Cocotb testbench scope](cocotb-testbench.md) — accepted initial scope and
-  `cocotbext-axi` usage decision for issue #27; records the passing basic
-  integration, Python-version constraint, and remaining limitations.
+- [Cocotb testbench scope](cocotb-testbench.md) — issue #27 scope, the decision
+  to build project-owned AXI agents with configuration-driven wrapper clocks,
+  historical library review, and open validation needs.

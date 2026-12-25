@@ -2,8 +2,8 @@
 
 ## Accepted
 
-- **Context:** Initial definition of the Cocotb verification environment for
-  issue #27.
+- **Context:** Issue #27; agent direction clarified on 2026-12-24 after review
+  of `cocotb-bus` issue #117 and `cocotbext-axi` 0.1.28.
 - **Decision:** Start with the existing 4×4 AXI4 wrapper and Icarus Verilog;
   use directed routing as the first scenario. The Cocotb environment
   complements, rather than replaces, the randomized SVUT testbench.
@@ -12,80 +12,68 @@
 - **Evidence:** User-aligned scope in `doc/arch/issue27_cocotb.md`; current
   wrapper in `test/cocotb/tb_axi4.sv`; existing SVUT scope in
   `test/svut/README.md`.
-- **Next step:** Refine component architecture, first transaction details,
-  broader feature support, and flow/CI integration before implementation.
 
-- **Decision:** Use `cocotbext-axi` as a source of standard AXI bus/channel
-  components and transaction-level drivers/responders. Do not develop a
-  general-purpose AXI BFM from scratch. Add project-specific setup, checking,
-  and custom responders only where scenarios require them.
-- **Rationale:** The library provides reusable AXI plumbing, while the
-  crossbar's directed scenarios and CDA-specific endpoint behavior need
-  project-owned orchestration and checks.
-- **Evidence:** User-aligned choice; upstream
-  [`AxiMaster`](https://github.com/alexforencich/cocotbext-axi/blob/264319c17f0869e4d0efb15ad0e6d74e3bef453c/cocotbext/axi/axi_master.py),
-  [`AxiSlave`](https://github.com/alexforencich/cocotbext-axi/blob/264319c17f0869e4d0efb15ad0e6d74e3bef453c/cocotbext/axi/axi_slave.py),
-  [channel abstractions](https://github.com/alexforencich/cocotbext-axi/blob/264319c17f0869e4d0efb15ad0e6d74e3bef453c/cocotbext/axi/axi_channels.py),
-  and [AXI regression tests](https://github.com/alexforencich/cocotbext-axi/blob/264319c17f0869e4d0efb15ad0e6d74e3bef453c/tests/axi/test_axi.py).
+- **Decision:** Develop project-owned AXI initiator and target responder agents
+  on Cocotb primitives. Do not depend on `cocotbext-axi` or `cocotb-bus`.
+- **Rationale:** `cocotbext-axi` depends on `cocotb-bus`, whose maintainers
+  ended active maintenance and announced plans to archive it. Own agents let
+  the project limit behavior to its needs and reduce dependency risk.
+- **Decision:** Give each target its own memory, shared by every initiator
+  routed to that target. Start with memory-backed reads and writes; defer
+  synthetic address-derived responses.
+- **Rationale:** This supports write/read and shared-target scenarios. SVUT
+  already provides repeatable synthetic random stress, so Cocotb need not
+  duplicate that behavior.
+- **Decision:** Transaction helpers issue operations and return results;
+  scenarios or checkers own expected-value assertions.
+- **Evidence:** User-aligned decisions recorded in
+  `doc/simulation/driver_responder_agents.md`; SVUT reference agents in
+  `test/svut/src/mst_driver.sv` and `test/svut/src/slv_monitor.sv`.
 
-## Verified by source review and local integration
+- **Decision:** Generate Cocotb wrapper clocks in SystemVerilog from the
+  selected shared configuration. Cocotb waits on those clocks instead of
+  generating them in Python.
+- **Rationale:** SVUT already uses the configuration's clock values. Generating
+  clocks in the wrapper avoids parsing the same settings again in Python.
+  Config values are full periods in ns; SV toggles clocks after half-period
+  delays using real division so odd periods are preserved.
+- **Evidence:** The selected config in `test/tb_config/` is passed as Icarus
+  defines by `test/cocotb/makefile`. Both
+  `test/cocotb/tb_axi4.sv` and `test/svut/src/axicb_crossbar_top_testbench.sv`
+  generate clocks from those defines. `test/cocotb/tb.py` waits on clock edges
+  and releases each reset on its associated clock.
+- **Next step:** Verify configured periods and per-domain reset release across
+  additional supported configurations.
 
-Review performed 2026-12-04 against upstream commit
-`264319c17f0869e4d0efb15ad0e6d74e3bef453c` (source version 0.1.29). The latest
-PyPI release observed was 0.1.28, so the exact dependency version for this
-repository was pinned to 0.1.28 for the initial integration.
+## Historical library review and integration
 
-On 2026-12-04, `./flow.sh sim cocotb` passed the directed routing test using the
-test-local venv with Python 3.13, Cocotb 2.0.1, cocotb-bus 0.3.0,
-cocotbext-axi 0.1.28, and Icarus Verilog 13.0. The test issued an AXI read
-through `slv0` with ID `0x10` to address `0x1040`, observed the data unique to
-target `mst1`, and received an `OKAY` response. This confirms the tested
-`AxiBus.from_prefix()` bindings, basic transaction flow, and chosen dependency
-combination for the current 4×4 wrapper.
+The initial routing smoke test used `cocotbext-axi` 0.1.28 with Cocotb 2.0.1
+and `cocotb-bus` 0.3.0. On 2026-12-04,
+`./flow.sh sim cocotb` passed for a single read through `slv0` to `mst1`.
+This is historical integration evidence; these libraries are not the chosen
+foundation for the project-owned agents.
 
-- The host's default `python3` was 3.15. Attempting to use it failed during
-  dependency installation because Cocotb 2.0.1 explicitly rejects Python
-  versions newer than 3.13. The Cocotb runner therefore defaults to the
-  explicitly supported `python3.13`; this is a constraint of the pinned
-  Cocotb release, not a requirement imposed by cocotbext-axi's PyPI metadata.
-- `AxiBus.from_prefix()` provides bus binding for prefixed signal names, and
-  the library has separate channel sources, sinks, and monitors. The binding
-  works with the crossbar's flattened ports in the directed routing test.
-- `AxiMaster` supports transaction-level read/write calls, explicit IDs and
-  sidebands, and multiple in-flight operations. Its transaction API generates
-  and may split bursts; use lower-level channel components when a scenario
-  needs exact beat/channel control.
-- The built-in `AxiSlave` processes read and write traffic sequentially and
-  normally returns `OKAY`. It is suitable for simple target models, but does
-  not directly provide arbitrary concurrent, out-of-order target behavior for
-  CDA. Its channel components or a scenario-specific responder may be needed.
-- The channel source/sink abstractions support pause generators for controlled
-  backpressure. The package does not provide a complete crossbar scoreboard
-  or a single full-interface AXI monitor; project-specific checking remains
-  necessary.
-- The passing Cocotb 2.0.1 run emits deprecation warnings from the library for
-  `setimmediatevalue`, `Edge`, and `Event.data`. They are not test failures, but
-  should be revisited before a Cocotb release removes those APIs.
-- In the reviewed `AxiMaster` source, explicit read/write ID validation uses
-  `id > 2**id_width`, which does not reject the first out-of-range value
-  `2**id_width`. Avoid invalid-ID tests through that API unless this is fixed
-  or independently guarded.
-- The reset helper watches reset edges. Upstream
-  [issue #116](https://github.com/alexforencich/cocotbext-axi/issues/116)
-  reports that a reset already active at simulation start can be missed.
-  Exercise reset startup in our integration.
-- Upstream
-  [issue #133](https://github.com/alexforencich/cocotbext-axi/issues/133)
-  reports incorrect splitting of WRAP bursts at 4-KB boundaries by the
-  high-level master. This is outside the initial routing scenario, but avoid
-  relying on that case without a focused check.
+The current smoke test and requirements still use these packages. Removing
+them is part of replacing that test with the project-owned agents.
+
+- `cocotbext-axi` separates AXI channels, supports byte transactions, IDs,
+  bursts, sparse memory, and channel pauses. These are useful design references.
+- `cocotbext-axi` builds channel buses on `cocotb-bus`; replacing only its
+  name-based signal binder would not remove the dependency. The old Bus model
+  assumes flattened signal names and does not describe roles or clock timing.
+- The reviewed target responds in FIFO order and normally returns `OKAY`;
+  failures produce `SLVERR`. The high-level APIs also hide some channel detail.
+- The local run emitted deprecation warnings for `setimmediatevalue`, `Edge`,
+  and `Event.data`. The review also found ID-range and WRAP-burst issues.
+  Details and source references are in
+  `doc/simulation/driver_responder_agents.md`.
+- The `cocotb-bus` maintainers' maintenance notice is
+  [issue #117](https://github.com/cocotb/cocotb-bus/issues/117).
 
 ## Open validation
 
-- Keep dependency versions pinned and run the Cocotb test in CI.
-- The smoke test uses a post-reset BFM startup and a valid ID. Test initially
-  asserted reset handling and invalid-ID checking separately if those become
-  required behavior.
-- Before CDA testing, define whether the built-in target model is sufficient;
-  otherwise implement a small project-specific responder using the library's
-  channel primitives.
+- Define the supported AXI subset, API, and outstanding-request limits before
+  implementing agents.
+- Verify configured periods and per-domain reset release across configurations.
+- Add focused tests for memory writes/readback, ID response routing, burst
+  handling, backpressure, and timeout reporting as those features are built.

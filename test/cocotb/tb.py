@@ -8,28 +8,15 @@
 CocoTB Entry point
 """
 
-import cocotb
-from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge
 
 class TB:
     def __init__(self, dut):
         self.dut = dut
 
-    async def start_clock(self):
-        cocotb.start_soon(Clock(self.dut.aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.slv0_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.slv1_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.slv2_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.slv3_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.mst0_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.mst1_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.mst2_aclk, 10, unit="ns").start())
-        cocotb.start_soon(Clock(self.dut.mst3_aclk, 10, unit="ns").start())
-
     async def reset(self, cycles=100):
 
-        # Used resets
+        # Assert sync resets
         self.dut.srst.value = 0
         self.dut.slv0_srst.value = 0
         self.dut.slv1_srst.value = 0
@@ -55,15 +42,21 @@ class TB:
             await RisingEdge(self.dut.aclk)
 
         # Release them
-        self.dut.aresetn.value = 1
-        self.dut.slv0_aresetn.value = 1
-        self.dut.slv1_aresetn.value = 1
-        self.dut.slv2_aresetn.value = 1
-        self.dut.slv3_aresetn.value = 1
-        self.dut.mst0_aresetn.value = 1
-        self.dut.mst1_aresetn.value = 1
-        self.dut.mst2_aresetn.value = 1
-        self.dut.mst3_aresetn.value = 1
+        reset_domains = (
+            (self.dut.aresetn, self.dut.aclk),
+            (self.dut.slv0_aresetn, self.dut.slv0_aclk),
+            (self.dut.slv1_aresetn, self.dut.slv1_aclk),
+            (self.dut.slv2_aresetn, self.dut.slv2_aclk),
+            (self.dut.slv3_aresetn, self.dut.slv3_aclk),
+            (self.dut.mst0_aresetn, self.dut.mst0_aclk),
+            (self.dut.mst1_aresetn, self.dut.mst1_aclk),
+            (self.dut.mst2_aresetn, self.dut.mst2_aclk),
+            (self.dut.mst3_aresetn, self.dut.mst3_aclk),
+        )
+
+        for resetn, clock in reset_domains:
+            await RisingEdge(clock)
+            resetn.value = 1
 
         # Wait for few cycles to finish the reset phase
         for _ in range(5):
@@ -212,6 +205,7 @@ class TB:
         self.dut.mst0_rid.value = 0
         self.dut.mst0_rresp.value = 0
         self.dut.mst0_ruser.value = 0
+
         self.dut.mst1_awready.value = 0
         self.dut.mst1_wready.value = 0
         self.dut.mst1_bvalid.value = 0
@@ -225,6 +219,7 @@ class TB:
         self.dut.mst1_rid.value = 0
         self.dut.mst1_rresp.value = 0
         self.dut.mst1_ruser.value = 0
+
         self.dut.mst2_awready.value = 0
         self.dut.mst2_wready.value = 0
         self.dut.mst2_bvalid.value = 0
@@ -238,6 +233,7 @@ class TB:
         self.dut.mst2_rid.value = 0
         self.dut.mst2_rresp.value = 0
         self.dut.mst2_ruser.value = 0
+
         self.dut.mst3_awready.value = 0
         self.dut.mst3_wready.value = 0
         self.dut.mst3_bvalid.value = 0
@@ -253,13 +249,8 @@ class TB:
         self.dut.mst3_ruser.value = 0
 
     async def setup(self):
-        await self.start_clock()
         await self.reset_ios()
         await self.reset()
-
-    async def wait_cycles(self, n):
-        for _ in range(n):
-            await RisingEdge(self.dut.aclk)
 
 
 async def create_tb(dut):

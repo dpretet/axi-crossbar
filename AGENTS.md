@@ -54,13 +54,24 @@ handshakes unless the task explicitly changes them.
   Cocotb, use only `test/cocotb/venv` for Python dependencies and tools.
 - **Authorization gate:** Treat a checklist of remaining work, a feature
   description, or a design discussion as a request to understand, analyze, or
-  plan—not as authorization to edit files. Modify RTL, tests, documentation, or
-  configuration only when the user explicitly asks for implementation or file
-  changes, except for the focused engineering-memory updates above. Answers
-  that clarify behavior or approve a design choice do not by themselves
+  plan—not as authorization to write code or edit files. Write or modify code
+  only when the user explicitly asks for code or implementation. Modify RTL,
+  tests, documentation, or configuration only when the user explicitly asks for
+  those changes, except for the focused engineering-memory updates above.
+  Answers that clarify behavior or approve a design choice do not by themselves
   authorize implementation. If intent is unclear, ask before editing.
-- Keep changes focused and follow the style of neighboring SystemVerilog and
-  testbench code.
+- Make the smallest change that satisfies the request. Avoid unrelated edits and
+  refactors. Do not remove existing code to fix a feature or defect unless
+  removal is necessary and you explain why it is the right solution.
+- Follow the style of neighboring SystemVerilog and testbench code. Keep code
+  lines at 100 characters or fewer.
+- Work through decisions with the user incrementally. Keep explanations concise,
+  address one question at a time, and avoid large unsolicited code or explanation
+  dumps.
+- Write in concise, simple, easy-to-understand language. Use the language
+  appropriate to the user, and explain technical terms when needed.
+- Keep lines in repository documentation at 100 characters or fewer; wrap
+  prose instead of writing long lines.
 - For RTL changes, identify the affected core/platform configuration and add or
   update a relevant test when practical.
 - Do not overwrite unrelated user changes or generated outputs. Some flow

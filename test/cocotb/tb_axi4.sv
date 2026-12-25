@@ -915,6 +915,29 @@ module tb_axi4();
     );
 
 
+    // Config values are full periods in ns; toggle at half of each period.
+    initial begin
+        aclk = 1'b0;
+        slv0_aclk = 1'b0;
+        slv1_aclk = 1'b0;
+        slv2_aclk = 1'b0;
+        slv3_aclk = 1'b0;
+        mst0_aclk = 1'b0;
+        mst1_aclk = 1'b0;
+        mst2_aclk = 1'b0;
+        mst3_aclk = 1'b0;
+    end
+
+    always #(`FAB_CLK/2.0) aclk = ~aclk;
+    always #(`SLV0_CLK/2.0) slv0_aclk = ~slv0_aclk;
+    always #(`SLV1_CLK/2.0) slv1_aclk = ~slv1_aclk;
+    always #(`SLV2_CLK/2.0) slv2_aclk = ~slv2_aclk;
+    always #(`SLV3_CLK/2.0) slv3_aclk = ~slv3_aclk;
+    always #(`MST0_CLK/2.0) mst0_aclk = ~mst0_aclk;
+    always #(`MST1_CLK/2.0) mst1_aclk = ~mst1_aclk;
+    always #(`MST2_CLK/2.0) mst2_aclk = ~mst2_aclk;
+    always #(`MST3_CLK/2.0) mst3_aclk = ~mst3_aclk;
+
     `ifndef NOWAVE
     // To dump data for visualization:
     initial begin

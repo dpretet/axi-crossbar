@@ -10,22 +10,32 @@ repository. Loading this skill does not authorize creating a commit.
 
 ## Message guidance
 
-Keep the subject concise, imperative, and specific. Existing history uses both
-plain subjects (`Update README`) and capitalized category prefixes such as
-`New:`, `Fix:` and `Change:`. Follow the user's requested format or the convention of
-nearby commits; do not require a fixed prefix.
-
-Add a body when it helps explain why the change was needed, its scope or
-compatibility impact, or relevant validation. Do not invent test results or add
-a generic validation footer.
+Always use this exact two-part format:
 
 ```text
-<concise imperative summary>
+<New|Change|Fix|Doc>: <concise imperative title>
 
-<why the change is needed and what it changes>
-<important behavior, scope, or compatibility notes>
-<validation performed, when useful>
+<descriptive body explaining the purpose and substance of the change>
 ```
+
+The title must begin with exactly one of `New:`, `Change:`, `Fix:`, or `Doc:`.
+Choose the prefix that best describes the main purpose:
+
+- `New:` introduces a capability, test, or tool.
+- `Change:` changes or refactors existing behavior without primarily fixing a
+  defect.
+- `Fix:` corrects a defect.
+- `Doc:` changes documentation only.
+
+Always include a useful body, even for a small commit. Describe why the change
+was needed and what it changes; include important behavior or compatibility
+notes when relevant. Mention validation only when it was actually performed.
+Do not add a generic validation footer, invent test results, use an unprefixed
+title, or return commentary outside the commit message unless requested.
+
+Keep every commit-message line at 100 characters or fewer. This follows the
+repository-wide rule: wrap lines in any repository document at 100 characters
+or fewer.
 
 ## Before committing
 
@@ -43,16 +53,17 @@ asks for it.
 ## Examples
 
 ```text
-Change: Document the architecture under doc/arch
+New: Add directed Cocotb routing test
 
-Move architecture documents into their own directory and update references to
-match.
+Exercise address decoding through the 4×4 AXI4 wrapper with distinct target
+responses, using the Cocotb AXI drivers and responders.
 ```
 
 ```text
-Update README
+Change: Use the local Cocotb virtual environment
 
-Clarify the supported AXI configurations and link to the architecture chapter.
+Run Cocotb tools from the test-local environment so dependency versions remain
+isolated from the system Python installation.
 ```
 
 ```text
@@ -60,4 +71,11 @@ Fix: Support xRESP on iCache
 
 The core didn't support at all BRESP or RRESP on response channels. Now the
 attribute is transported across the core.
+```
+
+```text
+Doc: Clarify Cocotb setup requirements
+
+Document the supported Python and package versions, explain how the local
+virtual environment is used, and describe the Cocotb commands in the flow.
 ```
