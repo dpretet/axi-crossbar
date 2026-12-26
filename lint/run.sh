@@ -44,8 +44,7 @@ COMMON_FLAGS=(
 contains_lint_error() {
     local report="$1"
 
-    grep -q '^%Error' "$report" ||
-        grep -Eq '^%Warning-(SELRANGE|WIDTHTRUNC):' "$report"
+    grep -q '^%Error' "$report" || grep -Eq '^%Warning-(SELRANGE|WIDTHTRUNC):' "$report"
 }
 
 run_ip_lint() {
@@ -88,21 +87,72 @@ run_ip_lint() {
     fi
 }
 
+run_switch_config() {
+    local masters="$1"
+    local slaves="$2"
+    local priority_levels="$3"
+    local effective_levels="$priority_levels"
+    local priority_width=2
+    local route_width=$((masters * slaves))
+    local route_mask=$(((1 << route_width) - 1))
+    local id_width=$((8 * masters))
+    local ostdreq_value=0
+    local index
+    local routes_config
+    local id_mask_config
+    local ostdreq_config
+
+    if ((priority_levels <= 1)); then
+        effective_levels=1
+        priority_width=1
+    elif ((priority_levels == 2)); then
+        priority_width=1
+    fi
+
+    for ((index = 0; index < masters; index++)); do
+        ostdreq_value=$(((ostdreq_value << 8) | 4))
+    done
+
+    printf -v routes_config "%d'h%x" "$route_width" "$route_mask"
+    printf -v id_mask_config "%d'h0" "$id_width"
+    printf -v ostdreq_config "%d'h%x" "$id_width" "$ostdreq_value"
+
+    run_ip_lint "axicb_switch_top_m${masters}_s${slaves}_p${priority_levels}" \
+        axicb_switch_top \
+        -GAXI_ADDR_W=8 \
+        -GAXI_ID_W=8 \
+        -GAXI_DATA_W=8 \
+        -GAXI_SIGNALING=1 \
+        "-GMST_NB=$masters" \
+        "-GSLV_NB=$slaves" \
+        "-GNUM_PRIORITY_LVL=$effective_levels" \
+        "-GPRIORITY_W=$priority_width" \
+        -GMST_PRIORITY=0 \
+        "-GMST_ROUTES=$routes_config" \
+        "-GMST_ID_MASK=$id_mask_config" \
+        "-GMST_OSTDREQ_NUM=$ostdreq_config" \
+        -GAWCH_W=45 \
+        -GWCH_W=9 \
+        -GBCH_W=10 \
+        -GARCH_W=45 \
+        -GRCH_W=18
+}
+
+# Default 4x4 AXI4-lite crossbar
 run_ip_lint axicb_crossbar_lite_top axicb_crossbar_lite_top
+# Default 4x4 AXI4 crossbar
 run_ip_lint axicb_crossbar_top axicb_crossbar_top
-run_ip_lint axicb_switch_top_mst2_slv2_lvl4 axicb_switch_top \
-    -GMST_NB=2 \
-    -GSLV_NB=2 \
-    -GNUM_PRIORITY_LVL=4 \
-    -GPRIORITY_W=2 \
-    "-GMST_ROUTES=4'hf" \
-    "-GMST_ID_MASK=16'h2010" \
-    "-GMST_OSTDREQ_NUM=16'h0404" \
-    -GAWCH_W=45 \
-    -GWCH_W=9 \
-    -GBCH_W=10 \
-    -GARCH_W=45 \
-    -GRCH_W=18
+
+switch_lint_status=0
+# NUM_PRIORITY_LVL=0/1 disables priority; 2 through 4 enable priority levels.
+run_switch_config 2 2 0 || switch_lint_status=1
+run_switch_config 2 2 2 || switch_lint_status=1
+run_switch_config 2 2 3 || switch_lint_status=1
+run_switch_config 2 2 4 || switch_lint_status=1
+# Cover rectangular MxN topologies and the four-master limit.
+run_switch_config 2 3 4 || switch_lint_status=1
+run_switch_config 3 2 4 || switch_lint_status=1
+run_switch_config 4 2 4 || switch_lint_status=1
 
 printf 'Lint executed'
-exit 0
+exit "$switch_lint_status"

@@ -270,7 +270,7 @@ module axicb_slv_switch_rd
 
         // RRESP / RDATA / RUSER
         if (rch_mr)
-            i_rch = {'0, 2'h3, rch_id} ;
+            i_rch = {{(RCH_W-AXI_ID_W-2){1'b0}}, 2'h3, rch_id};
         else if (rch_grant == '0)
             i_rch = '0;
         else
