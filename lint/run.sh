@@ -146,13 +146,20 @@ run_ip_lint axicb_crossbar_top axicb_crossbar_top
 switch_lint_status=0
 # NUM_PRIORITY_LVL=0/1 disables priority; 2 through 4 enable priority levels.
 run_switch_config 2 2 0 || switch_lint_status=1
+run_switch_config 2 2 1 || switch_lint_status=1
 run_switch_config 2 2 2 || switch_lint_status=1
 run_switch_config 2 2 3 || switch_lint_status=1
 run_switch_config 2 2 4 || switch_lint_status=1
-# Cover rectangular MxN topologies and the four-master limit.
+# Cover the documented 2..4 master/slave configurations at four priority levels.
 run_switch_config 2 3 4 || switch_lint_status=1
+run_switch_config 2 4 4 || switch_lint_status=1
 run_switch_config 3 2 4 || switch_lint_status=1
+run_switch_config 3 3 4 || switch_lint_status=1
+run_switch_config 3 4 4 || switch_lint_status=1
+run_switch_config 4 1 4 || switch_lint_status=1
 run_switch_config 4 2 4 || switch_lint_status=1
+run_switch_config 4 3 4 || switch_lint_status=1
+run_switch_config 4 4 4 || switch_lint_status=1
 
 printf 'Lint executed'
 exit "$switch_lint_status"

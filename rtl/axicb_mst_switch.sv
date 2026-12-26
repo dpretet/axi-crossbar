@@ -26,7 +26,7 @@ module axicb_mst_switch
 
         // Masters priorities
         parameter PRIORITY_W = 2,
-        parameter [2*MST_NB-1:0] MST_PRIORITY = 0,
+        parameter [PRIORITY_W*MST_NB-1:0] MST_PRIORITY = 0,
 
         // Channels' width (concatenated)
         parameter AWCH_W = 8,
