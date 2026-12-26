@@ -161,7 +161,7 @@ module axicb_slv_switch_rd
     ///////////////////////////////////////////////////////////////////////////
 
     generate
-    if (AXI_SIGNALING) begin: AXI4_ALEN
+    if (AXI_SIGNALING != 0) begin: AXI4_ALEN
         assign a_len = i_arch[AXI_ADDR_W+AXI_ID_W+:8];
     end else begin: AXI4LITE_ALEN0
         assign a_len = '0;

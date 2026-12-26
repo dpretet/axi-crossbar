@@ -95,55 +95,40 @@ run_ip_lint() {
     fi
 }
 
-run_switch_config() {
-    local masters="$1"
-    local slaves="$2"
-    local priority_levels="$3"
+run_crossbar_config() {
+    local priority_levels="$1"
+    local mst_pipeline="${2:-0}"
+    local slv_pipeline="${3:-0}"
+    local user_support="${4:-0}"
     local effective_levels="$priority_levels"
-    local priority_width=2
-    local route_width=$((masters * slaves))
-    local route_mask=$(((1 << route_width) - 1))
-    local id_width=$((8 * masters))
-    local ostdreq_value=0
-    local index
-    local routes_config
-    local id_mask_config
-    local ostdreq_config
+    local name="axicb_crossbar_top_m4_s4_p${priority_levels}"
 
     if ((priority_levels <= 1)); then
         effective_levels=1
-        priority_width=1
-    elif ((priority_levels == 2)); then
-        priority_width=1
     fi
 
-    for ((index = 0; index < masters; index++)); do
-        ostdreq_value=$(((ostdreq_value << 8) | 4))
-    done
+    name+="_mp${mst_pipeline}_sp${slv_pipeline}_u${user_support}"
 
-    printf -v routes_config "%d'h%x" "$route_width" "$route_mask"
-    printf -v id_mask_config "%d'h0" "$id_width"
-    printf -v ostdreq_config "%d'h%x" "$id_width" "$ostdreq_value"
-
-    run_ip_lint "axicb_switch_top_m${masters}_s${slaves}_p${priority_levels}" \
-        axicb_switch_top \
-        -GAXI_ADDR_W=8 \
+    run_ip_lint "$name" \
+        axicb_crossbar_top \
+        -GAXI_ADDR_W=16 \
         -GAXI_ID_W=8 \
         -GAXI_DATA_W=8 \
         -GAXI_SIGNALING=1 \
-        "-GMST_NB=$masters" \
-        "-GSLV_NB=$slaves" \
+        -GMST_NB=4 \
+        -GSLV_NB=4 \
+        "-GMST_PIPELINE=$mst_pipeline" \
+        "-GSLV_PIPELINE=$slv_pipeline" \
+        "-GUSER_SUPPORT=$user_support" \
+        -GAXI_AUSER_W=2 \
+        -GAXI_WUSER_W=2 \
+        -GAXI_BUSER_W=2 \
+        -GAXI_RUSER_W=2 \
         "-GNUM_PRIORITY_LVL=$effective_levels" \
-        "-GPRIORITY_W=$priority_width" \
-        -GMST_PRIORITY=0 \
-        "-GMST_ROUTES=$routes_config" \
-        "-GMST_ID_MASK=$id_mask_config" \
-        "-GMST_OSTDREQ_NUM=$ostdreq_config" \
-        -GAWCH_W=45 \
-        -GWCH_W=9 \
-        -GBCH_W=10 \
-        -GARCH_W=45 \
-        -GRCH_W=18
+        "-GMST0_ROUTES=4'hf" \
+        "-GMST1_ROUTES=4'hf" \
+        "-GMST2_ROUTES=4'hf" \
+        "-GMST3_ROUTES=4'hf"
 }
 
 # Default 4x4 AXI4-lite crossbar
@@ -151,23 +136,17 @@ run_ip_lint axicb_crossbar_lite_top axicb_crossbar_lite_top
 # Default 4x4 AXI4 crossbar
 run_ip_lint axicb_crossbar_top axicb_crossbar_top
 
-switch_lint_status=0
+config_lint_status=0
 # NUM_PRIORITY_LVL=0/1 disables priority; 2 through 4 enable priority levels.
-run_switch_config 2 2 0 || switch_lint_status=1
-run_switch_config 2 2 1 || switch_lint_status=1
-run_switch_config 2 2 2 || switch_lint_status=1
-run_switch_config 2 2 3 || switch_lint_status=1
-run_switch_config 2 2 4 || switch_lint_status=1
-# Cover the documented 2..4 master/slave configurations at four priority levels.
-run_switch_config 2 3 4 || switch_lint_status=1
-run_switch_config 2 4 4 || switch_lint_status=1
-run_switch_config 3 2 4 || switch_lint_status=1
-run_switch_config 3 3 4 || switch_lint_status=1
-run_switch_config 3 4 4 || switch_lint_status=1
-run_switch_config 4 1 4 || switch_lint_status=1
-run_switch_config 4 2 4 || switch_lint_status=1
-run_switch_config 4 3 4 || switch_lint_status=1
-run_switch_config 4 4 4 || switch_lint_status=1
+run_crossbar_config 0 || config_lint_status=1
+run_crossbar_config 1 || config_lint_status=1
+run_crossbar_config 2 || config_lint_status=1
+run_crossbar_config 3 || config_lint_status=1
+run_crossbar_config 4 || config_lint_status=1
+# The global wrapper instantiates all four master and slave interfaces.
+run_crossbar_config 4 1 0 0 || config_lint_status=1
+run_crossbar_config 4 0 1 0 || config_lint_status=1
+run_crossbar_config 4 0 0 1 || config_lint_status=1
 
 printf 'Lint executed'
-exit "$switch_lint_status"
+exit "$config_lint_status"
