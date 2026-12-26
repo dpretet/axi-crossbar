@@ -167,6 +167,7 @@ main() {
     fi
 
     if [[ $1 == "lint" ]]; then
+        install_verilator
         cd "$DIR/lint"
         ./run.sh
     fi

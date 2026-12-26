@@ -16,38 +16,63 @@ install_svut() {
     fi
 }
 
-#-------------------------------------------------------------
-# Install Verilator with brew
-#-------------------------------------------------------------
+install_package() {
+    local brew_package="$1"
+    local apt_package="$2"
+    local os
+
+    os="$(uname -s)"
+
+    case "$os" in
+        Darwin)
+            if ! command -v brew >/dev/null 2>&1; then
+                printf 'ERROR: Homebrew is required to install %s on macOS\n' \
+                    "$brew_package" >&2
+                return 1
+            fi
+            brew install "$brew_package"
+            ;;
+        Linux)
+            if ! command -v apt-get >/dev/null 2>&1; then
+                printf 'ERROR: apt-get is required to install %s on Linux\n' \
+                    "$apt_package" >&2
+                return 1
+            fi
+            if command -v sudo >/dev/null 2>&1; then
+                sudo apt-get update
+                sudo apt-get install -y "$apt_package"
+            else
+                apt-get update
+                apt-get install -y "$apt_package"
+            fi
+            ;;
+        *)
+            printf 'ERROR: Unsupported OS for package installation: %s\n' "$os" >&2
+            return 1
+            ;;
+    esac
+}
+
+# Install Verilator.
 install_verilator() {
-    if [[ ! $(type verilator) ]];
-    then
-        echo "INFO: Enable Verilator"
-        brew install verilator
+    if ! command -v verilator >/dev/null 2>&1; then
+        install_package verilator verilator || return $?
         verilator -V
     fi
 }
 
-#-------------------------------------------------------------
-# Install Icarus-verilog with brew
-#-------------------------------------------------------------
+# Install Icarus Verilog.
 install_icarus() {
-    if [[ ! $(type iverilog) ]];
-    then
-        echo "INFO: Enable Icarus-Verilog"
-        brew install icarus-verilog
+    if ! command -v iverilog >/dev/null 2>&1; then
+        install_package icarus-verilog iverilog || return $?
         iverilog -V
     fi
 }
 
-#-------------------------------------------------------------
-# Install Icarus-verilog with brew
-#-------------------------------------------------------------
+# Install Yosys.
 install_yosys() {
-    if [[ ! $(type yosys) ]];
-    then
-        echo "INFO: Enable Yosys"
-        brew install yosys
+    if ! command -v yosys >/dev/null 2>&1; then
+        install_package yosys yosys || return $?
         yosys --version
     fi
 }

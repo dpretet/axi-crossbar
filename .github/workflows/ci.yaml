@@ -5,42 +5,50 @@ on:
       - develop
       - master
       - main
+      - ci_linux
     paths:
+      - '.github/workflows/**'
+      - '.gitmodules'
+      - 'flow.sh'
+      - 'lint/**'
       - 'rtl/**'
+      - 'script/**'
+      - 'syn/**'
       - 'test/**'
+      - 'deps/**'
 jobs:
   Lint:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - run: git submodule update --init --recursive
       - run: ./flow.sh lint
   Synthesis-AXI4:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - run: git submodule update --init --recursive
       - run: ./flow.sh syn axi4
   Synthesis-AXI4-lite:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - run: git submodule update --init --recursive
       - run: ./flow.sh syn axi4lite
   Simulation-AXI4:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - run: git submodule update --init --recursive
       - run: ./flow.sh sim axi4
   Simulation-AXI4-lite:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - run: git submodule update --init --recursive
       - run: ./flow.sh sim axi4lite
   Simulation-Cocotb:
-    runs-on: macos-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v2
       - uses: actions/setup-python@v5
