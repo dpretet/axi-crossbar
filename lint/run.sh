@@ -47,6 +47,12 @@ contains_lint_error() {
     grep -q '^%Error' "$report" || grep -Eq '^%Warning-(SELRANGE|WIDTHTRUNC):' "$report"
 }
 
+print_lint_findings() {
+    local report="$1"
+
+    grep -E '^%Error|^%Warning-(SELRANGE|WIDTHTRUNC):' "$report" >&2 || true
+}
+
 run_ip_lint() {
     local name="$1"
     local top="$2"
@@ -75,6 +81,7 @@ run_ip_lint() {
             printf 'Exit status: 1 (lint error found in report)\n' >> "$report"
             printf 'ERROR: Verilator report for %s contains a lint error\n' \
                 "$name" >&2
+            print_lint_findings "$report"
             return 1
         fi
         printf 'Exit status: 0 (warnings, if any, are recorded above)\n' >> "$report"
@@ -83,6 +90,7 @@ run_ip_lint() {
         local status=$?
         printf 'Exit status: %s\n' "$status" >> "$report"
         printf 'ERROR: Verilator failed for %s; see %s\n' "$top" "$report" >&2
+        print_lint_findings "$report"
         return "$status"
     fi
 }
