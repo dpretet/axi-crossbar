@@ -24,11 +24,62 @@
 - **Rationale:** This supports write/read and shared-target scenarios. SVUT
   already provides repeatable synthetic random stress, so Cocotb need not
   duplicate that behavior.
+- **Implementation:** `AxiResponder` owns a sparse byte-addressed `AxiMemory`
+  by default. It applies valid WSTRB lanes, returns stored read data, and
+  preserves transaction IDs with in-order `OKAY` responses.
+- **Evidence:** `test/cocotb/axi_agents/cocotbext/axi_agents/responder.py`,
+  `memory.py`, and `burst.py`.
+- **Next step:** Keep a focused memory read/write regression in the package
+  test suite and verify independent storage across target instances.
 - **Decision:** Transaction helpers issue operations and return results;
   scenarios or checkers own expected-value assertions.
 - **Evidence:** User-aligned decisions recorded in
   `doc/simulation/driver_responder_agents.md`; SVUT reference agents in
   `test/svut/src/mst_driver.sv` and `test/svut/src/slv_monitor.sv`.
+
+- **Decision:** The low-level transaction API should expose AXI transaction
+  fields directly, including IDs, `AxLEN`, `AxSIZE`, burst attributes,
+  sidebands, and per-beat write data and strobes. The agent handles handshakes
+  and channel sequencing rather than silently translating a byte-length API.
+- **Decision:** Transaction methods use concise names such as `addr`, `len`,
+  `size`, `burst`, and `id`; values retain their raw AXI field meanings.
+  `read()` returns all R-channel fields for every beat, and `write()` returns
+  the B-channel response fields.
+- **Decision:** Require `addr`, `len`, `size`, `burst`, and `id`. Default
+  `lock`, `cache`, `prot`, `qos`, `region`, and omitted user sidebands to zero.
+- **Decision:** The low-level `write()` helper derives `WLAST` from `len`;
+  callers provide the beat payloads, and the final beat is marked internally.
+  Write data, strobes, and optional per-beat user values use parallel sequences
+  with `len + 1` entries. An empty strobe sequence means all valid byte lanes
+  for each beat are enabled; explicit strobes outside the lanes allowed by
+  address, size, and burst are rejected.
+- **Decision:** Initially allow one active read and one active write per
+  initiator concurrently; serialize additional operations of the same type.
+- **Implementation:** `AxiMaster.read()` and `AxiMaster.write()` compose the
+  channel sources and sinks; result records are in `transactions.py`.
+- **Evidence:** User decision on 2026-12-26.
+- **Next step:** Add persistent initiator/responder tests; retain direct
+  channel access for deliberately malformed traffic.
+
+- **Decision:** Reusable channel source/sink blocks must support controllable
+  pacing and backpressure; continuous, always-ready traffic must not be the only
+  available behavior.
+- **Decision:** Configure maximum source-side valid gaps and sink-side ready
+  stalls per channel. Draw each delay uniformly from zero through its maximum;
+  zero disables that delay. Scenarios opt in by setting nonzero limits.
+- **Decision:** Use one seed per agent and derive independent, repeatable
+  random streams for its channels.
+- **Implementation:** `AxiTiming(seed, valid_gap_max, ready_stall_max)` carries
+  these settings. `AxiSource.send()` and `AxiSink.receive()` provide the generic
+  single-transfer source and sink behavior.
+- **Rationale:** Scenarios should be able to exercise realistic, non-continuous
+  valid/ready traffic and crossbar buffering while keeping runs reproducible.
+- **Evidence:** User decision on 2026-12-26; design guide capabilities in
+  `doc/simulation/driver_responder_agents.md`; current building blocks in
+  `test/cocotb/axi_agents/cocotbext/axi_agents/timing.py`, `source.py`, and
+  `sink.py`.
+- **Next step:** Verify handshakes in simulation and compose the channel roles
+  into initiator and responder agents.
 
 - **Decision:** Generate Cocotb wrapper clocks in SystemVerilog from the
   selected shared configuration. Cocotb waits on those clocks instead of

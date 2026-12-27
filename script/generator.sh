@@ -39,10 +39,10 @@ generate_rtl() {
 
     # Launch the TUI if invocated
     if [[ $tui -eq 1 ]]; then
-        python3 "$DIR/script/tui.py" -o "$input_file"
+        "$VENV_PYTHON" "$DIR/script/tui.py" -o "$input_file"
     fi
     # Launch the RTL generator
-    python3 "$DIR/script/template_top_level.py" --json $input_file
+    "$VENV_PYTHON" "$DIR/script/template_top_level.py" --json "$input_file"
 
     # If used the TUI, rename the configuration file
     if [[ $tui -eq 1  ]]; then

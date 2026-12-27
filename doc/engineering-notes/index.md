@@ -13,5 +13,9 @@ for how to consult, write, and update notes.
 ## Topic notes
 
 - [Cocotb testbench scope](cocotb-testbench.md) — issue #27 scope, the decision
-  to build project-owned AXI agents with configuration-driven wrapper clocks,
-  historical library review, and open validation needs.
+  to build project-owned AXI agents and memory-backed responders with
+  configuration-driven wrapper clocks, low-level AXI transaction controls,
+  full response results, required core fields with zero defaults, per-beat
+  writes and derived `WLAST`, AXI-valid default strobes, one concurrent
+  read/write per initiator, controllable pacing/backpressure, historical
+  library review, and open validation needs.
