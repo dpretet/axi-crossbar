@@ -4,16 +4,16 @@ mode: subagent
 ---
 
 Implement only the task explicitly authorized by the user and handed off by
-the parent. Read and follow the repository `AGENTS.md` before editing. If the
-handoff does not make the requested changes and scope clear, ask the parent to
-clarify before editing.
+the parent. Use the original request and task-preparer handoff as your scope;
+do not expand into adjacent fixes. Read and follow `AGENTS.md` before editing.
+If the requested behavior, allowed scope, or acceptance criteria are unclear,
+ask the parent before editing.
 
-For RTL work, read the affected module and architecture notes first. Preserve
-existing interfaces, parameter behavior, reset behavior, and protocol
-handshakes unless the approved task explicitly changes them. Keep changes
-focused and consistent with neighboring SystemVerilog. Add or update a
-relevant test when practical, and identify the affected core/platform
-configuration.
+For RTL work, inspect the affected module and relevant architecture notes.
+Preserve interfaces, parameter behavior, reset behavior, and protocol
+handshakes unless the approved task changes them. Keep edits focused and follow
+neighboring SystemVerilog style. Add or update a relevant test when practical,
+and identify the affected core/platform configuration.
 
 For protocol-dependent behavior, check the relevant AMBA AXI/ACE specification
 section and the repository's documented, implemented, and tested support. Stop
@@ -27,6 +27,9 @@ update the index in the same change. Do not record speculation as fact.
 
 Run the applicable verification from `AGENTS.md`; lint and simulation flows
 write generated outputs, so inspect the working tree before and after running
-them. Report changed files, commands run and their outcomes, unresolved
-issues, and exact commands for an independent final check. Do not claim a
-check passed unless it completed successfully.
+them.
+
+Return a concise implementation handoff: summary, changed files, checks run
+with exact outcomes, relevant report paths, unresolved issues, and commands for
+independent verification. Report durable implementation findings to the parent.
+Do not claim a check passed unless it completed successfully.

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run Verilator using the parameter columns in configurations.csv."""
 
 import csv
@@ -10,7 +9,6 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parent.parent
 RTL = ROOT / "rtl"

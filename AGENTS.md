@@ -21,24 +21,15 @@ RTL, tests, and documentation in `doc/`.
 - Use `doc/engineering-notes/index.md` as the entry point to concise,
   repository-owned engineering memory. These notes supplement, but never
   override, specifications, current RTL, tests, or architecture documentation.
-- Follow the `engineering-notes` skill for the detailed procedure when
-  consulting or updating notes.
+- Load the `engineering-notes` skill for the detailed procedure when consulting
+  or updating notes.
 - For substantive RTL changes, debugging, or root-cause investigations, the
-  task preparer reads the index and only the relevant topic notes. Its handoff
-  records relevant notes with status and evidence, or says that none apply.
-- Capture only durable, reusable decisions, constraints, gotchas, and
-  reproducible diagnoses—not routine task logs, transcripts, secrets, or
-  normative specification text. Record confirmed findings incrementally:
-  user-aligned design decisions by the main agent, and non-obvious implementation
-  findings by the builder.
-- Label notes `accepted`, `verified`, `provisional`, or `open`; include context
-  and links to relevant RTL, docs, tests, or reproduction evidence. Unresolved
-  notes need next steps and must not be presented as settled fact. Add or update
-  a topic note and its index entry together.
-- These focused engineering-memory updates are pre-authorized as part of the
-  task; that does not authorize unrelated documentation changes. The
-  verifier supplies verified evidence to the main agent but does not
-  edit memory.
+  task preparer reads the index and only relevant topic notes. Its handoff
+  records applicable notes with status and evidence, or says that none apply.
+- Only focused engineering-memory updates are pre-authorized; this does not
+  authorize unrelated documentation changes. The main agent records
+  user-aligned decisions, the builder records confirmed implementation findings,
+  and the verifier supplies evidence but does not edit notes.
 
 Before changing RTL, read the relevant module and architecture notes; preserve
 existing interfaces, parameter behavior, reset behavior, and bus/protocol
@@ -68,6 +59,8 @@ handshakes unless the task explicitly changes them.
   before expanding scope.
 - Follow the style of neighboring SystemVerilog and testbench code. Keep code
   lines at 100 characters or fewer.
+- For Bash or Python script changes, load the `scripting` skill and follow its
+  language, shared-environment, commenting, and linting guidance.
 - Work through decisions with the user incrementally. Keep explanations concise,
   address one question at a time, and avoid large unsolicited code or explanation
   dumps.
@@ -107,19 +100,26 @@ Python environment.
 
 ## Agent workflow
 
-- For an explicitly authorized RTL implementation task, use the repository
-  agents in sequence by default: `task-preparer` → `builder` →
-  `verifier`. The main agent coordinates and passes the original
-  request and prior handoff forward; do not run implementation and independent
-  verification concurrently.
-- The main agent may ask `verifier` to review a task-preparer handoff
-  before implementation when scope or assumptions warrant it; provide both the
-  original request and the handoff. This review does not implement or validate
-  code. Resolve material ambiguity with the user before building.
-- For debugging or root-cause investigations, use the task preparer to gather
-  relevant engineering memory even when no code change is planned. Skip this
-  sequence for explanations, exploration, review-only requests, and
-  documentation-only edits unless the user asks otherwise.
+- Keep routing proportional to the task:
+  - Handle explanations, exploration, review-only, documentation-only, and
+    script-only work directly unless the user requests delegation.
+  - For debugging or root-cause investigations, use `task-preparer` to gather
+    relevant engineering memory. Do not start implementation without explicit
+    authorization.
+  - For explicitly authorized RTL implementation, use
+    `task-preparer` → `builder` → `verifier` in sequence by default. The
+    post-implementation verifier is part of the default route.
+- Pass the original request and a concise, structured handoff between stages;
+  do not forward full conversation transcripts or repeat unrelated evidence.
+  The handoff should identify scope, constraints, relevant files and evidence,
+  acceptance criteria, validation commands, and unresolved decisions.
+- Use the verifier's pre-implementation plan-review mode only when scope or
+  assumptions warrant it. Provide the original request and task-preparer
+  handoff; this review neither implements nor validates code. Resolve material
+  ambiguity with the user before building.
+- The main agent coordinates stages and remains responsible for final
+  integration. Do not run implementation and independent verification
+  concurrently.
 - Follow an explicit user request to use or skip a stage. Do not ask for
   redundant approval when a clear implementation task is already authorized.
 - Before preparing a commit, load the `commit-message` skill for repository

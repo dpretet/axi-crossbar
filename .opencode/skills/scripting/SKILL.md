@@ -31,6 +31,8 @@ repository.
   automatically.
 - Run ShellCheck on Bash scripts. If ShellCheck is missing, ask the user about
   installing it before continuing with that check.
+- Run Ruff on Python scripts. If Ruff is missing, ask the user before installing
+  it; use the repository-designated environment.
 - Use the repository's pinned dependency files; do not upgrade dependencies
   opportunistically.
 
@@ -50,6 +52,6 @@ repository.
 ## Validation
 
 - Run ShellCheck and `bash -n` for changed Bash scripts.
-- Run `python3 -m py_compile` for changed Python scripts.
+- Run `ruff check` and `python3 -m py_compile` for changed Python scripts.
 - Run the narrowest relevant flow or smoke test and report its exact result.
 - Do not claim a check passed unless it was run successfully.
