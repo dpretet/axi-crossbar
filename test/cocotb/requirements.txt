@@ -1,3 +1,4 @@
 cocotb==2.0.1
 pytest==9.0.3
+ruff==0.17.8
 scapy==2.8.0

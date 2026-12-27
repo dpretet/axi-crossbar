@@ -3,7 +3,7 @@
 
 `timescale 1 ns / 1 ps
 
-module tb_axi4();
+module tb_axi4_4x4();
 
     `ifndef TIMEOUT
     `define TIMEOUT 1000
@@ -941,8 +941,8 @@ module tb_axi4();
     `ifndef NOWAVE
     // To dump data for visualization:
     initial begin
-         $dumpfile("tb_axi4.vcd");
-         $dumpvars(0, tb_axi4);
+         $dumpfile("tb_axi4_4x4.vcd");
+         $dumpvars(0, tb_axi4_4x4);
      end
     `endif
 

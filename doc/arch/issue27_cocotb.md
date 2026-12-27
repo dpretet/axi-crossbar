@@ -19,7 +19,7 @@ features, including cyclic dependency avoidance (CDA, issue #17).
 ## Agreed initial scope
 
 - Use the existing **4×4 AXI4 crossbar wrapper** in
-  `test/cocotb/tb_axi4.sv`.
+  `test/cocotb/tb_axi4_4x4.sv`.
 - Use **Icarus Verilog** for the initial simulator flow.
 - Start with a **directed routing scenario**.
 - Keep the Cocotb tests complementary to the existing randomized SVUT
@@ -126,8 +126,8 @@ scenario is in the first implementation.
 
 ## Repository references
 
-- Existing Cocotb wrapper: `test/cocotb/tb_axi4.sv`
-- Existing Cocotb setup and test: `test/cocotb/tb.py`,
+- Existing Cocotb wrapper: `test/cocotb/tb_axi4_4x4.sv`
+- Existing Cocotb setup and test: `test/cocotb/tb_axi4_4x4.py`,
   `test/cocotb/test_cdas.py`
 - Existing Cocotb build and run scripts: `test/cocotb/makefile`,
   `test/cocotb/sim.sh`

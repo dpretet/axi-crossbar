@@ -10,7 +10,7 @@
 - **Rationale:** Establish a small, understandable scenario-based test flow
   before expanding the bench to more complex behaviors such as CDA.
 - **Evidence:** User-aligned scope in `doc/arch/issue27_cocotb.md`; current
-  wrapper in `test/cocotb/tb_axi4.sv`; existing SVUT scope in
+  wrapper in `test/cocotb/tb_axi4_4x4.sv`; existing SVUT scope in
   `test/svut/README.md`.
 
 - **Decision:** Develop project-owned AXI initiator and target responder agents
@@ -26,11 +26,19 @@
   duplicate that behavior.
 - **Implementation:** `AxiResponder` owns a sparse byte-addressed `AxiMemory`
   by default. It applies valid WSTRB lanes, returns stored read data, and
-  preserves transaction IDs with in-order `OKAY` responses.
+  preserves transaction IDs with in-order responses. `configure_responses()`
+  selects fixed 2-bit `BRESP` and `RRESP` values; both default to `OKAY`, and
+  response overrides do not suppress memory accesses.
 - **Evidence:** `test/cocotb/axi_agents/cocotbext/axi_agents/responder.py`,
   `memory.py`, and `burst.py`.
-- **Next step:** Keep a focused memory read/write regression in the package
-  test suite and verify independent storage across target instances.
+- **Verification:** All tests in `test/cocotb/test_dummy.py` pass via
+  `./flow.sh sim cocotb` (5/5 at 2088 ns). They cover an expected read timeout;
+  narrow and aligned transfers; strobes; FIXED and WRAP bursts; response IDs
+  and non-OKAY codes; seeded backpressure; two initiators writing to shared
+  target memory concurrently; traffic to distinct target memories; and
+  same-master read/write overlap without asserting ordering; and VALID/payload
+  stability under READY stalls.
+- **Next step:** Add 4KB-boundary and response-policy tests.
 - **Decision:** Transaction helpers issue operations and return results;
   scenarios or checkers own expected-value assertions.
 - **Evidence:** User-aligned decisions recorded in
@@ -58,8 +66,8 @@
 - **Implementation:** `AxiMaster.read()` and `AxiMaster.write()` compose the
   channel sources and sinks; result records are in `transactions.py`.
 - **Evidence:** User decision on 2026-12-26.
-- **Next step:** Add persistent initiator/responder tests; retain direct
-  channel access for deliberately malformed traffic.
+- **Next step:** Add multiple-outstanding coverage; retain direct channel access
+  for deliberately malformed traffic.
 
 - **Decision:** Reusable channel source/sink blocks must support controllable
   pacing and backpressure; continuous, always-ready traffic must not be the only
@@ -78,8 +86,8 @@
   `doc/simulation/driver_responder_agents.md`; current building blocks in
   `test/cocotb/axi_agents/cocotbext/axi_agents/timing.py`, `source.py`, and
   `sink.py`.
-- **Next step:** Verify handshakes in simulation and compose the channel roles
-  into initiator and responder agents.
+- **Next step:** Add coverage for concurrent agents and per-channel pacing
+  variation.
 
 - **Decision:** Generate Cocotb wrapper clocks in SystemVerilog from the
   selected shared configuration. Cocotb waits on those clocks instead of
@@ -90,11 +98,20 @@
   delays using real division so odd periods are preserved.
 - **Evidence:** The selected config in `test/tb_config/` is passed as Icarus
   defines by `test/cocotb/makefile`. Both
-  `test/cocotb/tb_axi4.sv` and `test/svut/src/axicb_crossbar_top_testbench.sv`
-  generate clocks from those defines. `test/cocotb/tb.py` waits on clock edges
-  and releases each reset on its associated clock.
+  `test/cocotb/tb_axi4_4x4.sv` and
+  `test/svut/src/axicb_crossbar_top_testbench.sv` generate clocks from those
+  defines. `test/cocotb/tb_axi4_4x4.py` waits on clock edges and releases each
+  reset on its associated clock.
 - **Next step:** Verify configured periods and per-domain reset release across
   additional supported configurations.
+
+- **Decision:** Name the current topology-specific wrapper and reset helper
+  `tb_axi4_4x4.sv` and `tb_axi4_4x4.py`, distinguishing them from a future
+  reusable testbench environment.
+- **Evidence:** User decision on 2026-12-27; Cocotb flow selects
+  `tb_axi4_4x4` in `test/cocotb/makefile`.
+- **Next step:** Design the reusable environment around explicit initiator and
+  target port maps; topology-specific HDL wrappers remain separate.
 
 ## Historical library review and integration
 
@@ -104,8 +121,8 @@ and `cocotb-bus` 0.3.0. On 2026-12-04,
 This is historical integration evidence; these libraries are not the chosen
 foundation for the project-owned agents.
 
-The current smoke test and requirements still use these packages. Removing
-them is part of replacing that test with the project-owned agents.
+`test/cocotb/test_routing.py` remains as a historical test using
+`cocotbext-axi`; the default Cocotb flow now uses the project-owned smoke test.
 
 - `cocotbext-axi` separates AXI channels, supports byte transactions, IDs,
   bursts, sparse memory, and channel pauses. These are useful design references.
@@ -123,8 +140,9 @@ them is part of replacing that test with the project-owned agents.
 
 ## Open validation
 
-- Define the supported AXI subset, API, and outstanding-request limits before
-  implementing agents.
 - Verify configured periods and per-domain reset release across configurations.
-- Add focused tests for memory writes/readback, ID response routing, burst
-  handling, backpressure, and timeout reporting as those features are built.
+- Add coverage for 4KB boundaries and other burst edge cases. The timeout check
+  currently uses an outer `with_timeout`; transaction methods do not yet bound
+  their own waits.
+- Response codes are fixed per responder for now; per-address or per-beat
+  response policies remain open.

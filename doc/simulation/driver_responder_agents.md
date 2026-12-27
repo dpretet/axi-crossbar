@@ -119,6 +119,7 @@ cautions, not a claim that every part of the library is incorrect.
   `test/svut/src/slv_monitor.sv`
 - SVUT topology and scenarios:
   `test/svut/src/axicb_crossbar_top_testbench.sv`
-- Cocotb wrapper/setup: `test/cocotb/tb_axi4.sv`, `test/cocotb/tb.py`
+- Cocotb wrapper/setup: `test/cocotb/tb_axi4_4x4.sv`,
+  `test/cocotb/tb_axi4_4x4.py`
 - Cocotb scope: `doc/arch/issue27_cocotb.md`
 - Cocotb library review: `doc/engineering-notes/cocotb-testbench.md`

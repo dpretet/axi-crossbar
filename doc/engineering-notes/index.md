@@ -15,7 +15,9 @@ for how to consult, write, and update notes.
 - [Cocotb testbench scope](cocotb-testbench.md) — issue #27 scope, the decision
   to build project-owned AXI agents and memory-backed responders with
   configuration-driven wrapper clocks, low-level AXI transaction controls,
-  full response results, required core fields with zero defaults, per-beat
-  writes and derived `WLAST`, AXI-valid default strobes, one concurrent
-  read/write per initiator, controllable pacing/backpressure, historical
-  library review, and open validation needs.
+  full response results and configurable `BRESP`/`RRESP`, required core fields
+  with zero defaults, per-beat writes and derived `WLAST`, AXI-valid default
+  strobes, concurrent read/write per initiator, controllable pacing/backpressure,
+  explicit 4×4 wrapper naming, historical library review, routed timeout/memory
+  smoke tests covering strobes, bursts, and multi-port routing, and remaining
+  validation needs.

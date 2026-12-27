@@ -1,14 +1,10 @@
-#!/usr/bin/env python3
-# coding: utf-8
-
 # distributed under the mit license
 # https://opensource.org/licenses/mit-license.php
 
-"""
-CocoTB Entry point
-"""
+"""Reset and setup helpers for the fixed 4×4 Cocotb wrapper."""
 
 from cocotb.triggers import RisingEdge
+
 
 class TB:
     def __init__(self, dut):

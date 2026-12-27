@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coding: utf-8
 
 # distributed under the mit license
 # https://opensource.org/licenses/mit-license.php
@@ -7,6 +6,7 @@
 """ Load a config file and define parameters for testbench """
 
 import sys
+
 
 def cfg_to_defines(cfg_file):
     args = []

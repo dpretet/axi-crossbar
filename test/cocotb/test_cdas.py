@@ -11,7 +11,7 @@ Testcase to explore the CDAS feature
 
 import cocotb
 from cocotb.triggers import FallingEdge, Timer
-from tb import create_tb
+from tb_axi4_4x4 import create_tb
 
 
 async def generate_clock(dut):

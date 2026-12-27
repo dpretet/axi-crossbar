@@ -3,9 +3,7 @@ on:
   push:
     branches:
       - develop
-      - master
       - main
-      - ci_linux
     paths:
       - '.github/workflows/**'
       - '.gitmodules'

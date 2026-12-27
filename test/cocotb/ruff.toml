@@ -1,0 +1,7 @@
+# Keep the package compatible with the documented Python 3.9 minimum.
+target-version = "py39"
+line-length = 100
+
+[lint]
+# Keep Optional annotations evaluable on Python 3.9 without postponed unions.
+ignore = ["FA100"]

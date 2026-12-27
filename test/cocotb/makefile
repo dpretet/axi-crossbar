@@ -8,6 +8,7 @@ SIM_BUILD ?= cocotb_build
 COCOTB_RESULTS_FILE ?= $(SIM_BUILD)/results.xml
 
 # Run through sim.sh so Python and cocotb-config come from the local venv.
+export PYTHONPATH := $(PWD)/axi_agents$(if $(PYTHONPATH),:$(PYTHONPATH))
 
 # Load a configuration file to instantiate the core
 CFG_FILE ?= ../tb_config/axi4_+cdc_+or_-priority_+pipe_-route.cfg
@@ -45,10 +46,10 @@ VERILOG_SOURCES+=$(PWD)/../../rtl/axicb_slv_switch.sv
 VERILOG_SOURCES+=$(PWD)/../../rtl/axicb_switch_top.sv
 VERILOG_SOURCES+=$(PWD)/../../rtl/axicb_crossbar_top.sv
 VERILOG_SOURCES+=$(PWD)/../../rtl/axicb_crossbar_lite_top.sv
-VERILOG_SOURCES+=$(PWD)/tb_axi4.sv
+VERILOG_SOURCES+=$(PWD)/tb_axi4_4x4.sv
 
 # COCOTB_TOPLEVEL is the name of the toplevel module in your Verilog or VHDL file
-COCOTB_TOPLEVEL = tb_axi4
+COCOTB_TOPLEVEL = tb_axi4_4x4
 
 # COCOTB_TEST_MODULES is the basename of the Python test file(s)
 COCOTB_TEST_MODULES = test_dummy

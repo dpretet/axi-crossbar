@@ -10,7 +10,7 @@ import cocotb
 from cocotb.triggers import with_timeout
 from cocotbext.axi import AxiBus, AxiMaster, AxiRam
 
-from tb import create_tb
+from tb_axi4_4x4 import create_tb
 
 
 @cocotb.test()
@@ -24,7 +24,7 @@ async def test_read_routes_to_address_selected_target(dut):
         for index in range(4)
     ]
 
-    # The first initiator uses ID range 0x10-0x1f in tb_axi4.sv.
+    # The first initiator uses ID range 0x10-0x1f in tb_axi4_4x4.sv.
     initiator = AxiMaster(
         AxiBus.from_prefix(dut, "slv0"),
         dut.slv0_aclk,
